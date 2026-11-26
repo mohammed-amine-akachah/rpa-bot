@@ -26,14 +26,16 @@ def fill_form(nom, email, message):
     pyautogui.press("tab")
     time.sleep(0.5)
     paste(message)
-
-
-#row = df.iloc[0]
-#logging.info("Click the Nom field of the form now: starting in 5 seconds")
-#time.sleep(5)
-#fill_form(row["Nom"], row["Email"], row["Message"])
-#logging.info("Form filled for %s", row["Nom"])
-
+    time.sleep(0.5)
+    pyautogui.press("tab")
+    pyautogui.press("enter")
+    time.sleep(1)
+    pyautogui.press("tab")
+    pyautogui.press("enter")
+    time.sleep(1.5)
+    pyautogui.press("tab")
+    pyautogui.press("tab")
+    pyautogui.press("tab")
 def send_email(server, sender, to, nom, message):
     msg = MIMEText(str(message), "plain", "utf-8")
     msg["Subject"] = f"Confirmation - {nom}"
@@ -42,10 +44,18 @@ def send_email(server, sender, to, nom, message):
     server.send_message(msg)
     logging.info("Email sent to %s", to)
 
-
 sender = input("Gmail sender: ")
 password = getpass("App password: ")
-row = df.iloc[0]
+
 with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
     server.login(sender, password)
-    send_email(server, sender, row["Email"], row["Nom"], row["Message"])
+    time.sleep(8)
+    for index, row in df.iterrows():
+        logging.info("Row %d/%d: %s", index + 1, len(df), row["Nom"])
+        logging.info("Reload the form and click the Nom field: starting in 8 seconds")
+        time.sleep(1)
+        fill_form(row["Nom"], row["Email"], row["Message"])
+        send_email(server, sender, row["Email"], row["Nom"], row["Message"])
+        time.sleep(1)
+
+logging.info("Done")
